@@ -1,0 +1,22 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="row g-3 mb-3">
+  {% for label,val in [('Events',ev|length),('Total budget',budgets|sum|money),('Total cost',totals|sum|money)] %}
+  <div class="col-md-4"><div class="card p-3"><small>{{ label }}</small><h3>{{ val }}</h3></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-md-8"><div class="card p-3"><canvas id="bar"></canvas></div></div>
+  <div class="col-md-4"><div class="card p-3"><canvas id="status"></canvas></div></div>
+  <div class="col-md-6"><div class="card p-3"><canvas id="items"></canvas></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const chart=(id,type,labels,datasets)=>new Chart(document.getElementById(id),{type,data:{labels,datasets}});
+chart('bar','bar',{{ titles|tojson }},[{label:'Budget',data:{{ budgets|tojson }}},{label:'Cost',data:{{ totals|tojson }}}]);
+chart('status','doughnut',{{ status.keys()|list|tojson }},[{data:{{ status.values()|list|tojson }}}]);
+chart('items','bar',{{ items|tojson }},[{label:'Cost by item',data:{{ amounts|tojson }}}]);
+</script>
+{% endblock %}
